@@ -1,0 +1,68 @@
+/* ARD Dual Subtitles Overlay - Floating Transparent Mode */
+
+#ard-dual-subs-overlay {
+    position: absolute !important;
+    bottom: 8% !important;
+    /* Raised slightly */
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    text-align: center !important;
+    pointer-events: none !important;
+    z-index: 2147483647 !important;
+
+    width: auto !important;
+    max-width: 90% !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 10px !important;
+
+    /* Transparent Background */
+    background-color: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 2px !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+}
+
+/* Hide Native ARD Subtitles */
+.ardplayer-untertitel {
+    display: none !important;
+}
+
+.ard-sub-line-german {
+    /* display: block; restored */
+    display: inline-block !important;
+    /* Make it wrap content */
+    font-size: 18px !important;
+    /* Made bigger */
+    line-height: 1.4 !important;
+    color: #FFFFFF !important;
+    font-family: sans-serif !important;
+    background-color: rgba(0, 0, 0, 0.76) !important;
+    box-shadow: 2px 0 0 rgba(0, 0, 0, 0.76), -2px 0 0 rgba(0, 0, 0, 0.76);
+    /* Padding effect */
+    padding: 2px 4px !important;
+    margin-bottom: 4px !important;
+    text-shadow: none !important;
+    font-weight: bold !important;
+}
+
+.ard-sub-line-translated {
+    display: inline-block !important;
+    font-size: 14px !important;
+    /* Made smaller */
+    line-height: 1.4 !important;
+    color: #DDDDDD !important;
+    /* Slightly dimmer */
+    /* Gold */
+    font-family: sans-serif !important;
+    font-weight: normal !important;
+    background-color: rgba(0, 0, 0, 0.76) !important;
+    box-shadow: 2px 0 0 rgba(0, 0, 0, 0.76), -2px 0 0 rgba(0, 0, 0, 0.76);
+    padding: 2px 4px !important;
+    text-shadow: none !important;
+}

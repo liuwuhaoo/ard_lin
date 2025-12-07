@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>ARDLin Settings</title>
+  <style>
+    :root {
+      --system-gray: #f5f5f7;
+      --system-white: #ffffff;
+      --system-blue: #007aff;
+      --system-blue-hover: #0062cc;
+      --text-main: #1d1d1f;
+      --text-secondary: #86868b;
+      --border-color: #d2d2d7;
+    }
+
+    body {
+      width: 320px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--system-gray);
+      color: var(--text-main);
+      margin: 0;
+    }
+
+    h2 {
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 16px 0;
+      text-align: center;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      background: var(--system-white);
+      border-radius: 10px;
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    label {
+      display: block;
+      margin-bottom: 4px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 6px 0;
+      box-sizing: border-box;
+      border: none;
+      background: transparent;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text-main);
+      outline: none;
+    }
+
+    input::placeholder {
+      color: #c7c7cc;
+    }
+
+    select {
+      cursor: pointer;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: var(--system-blue);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background: var(--system-blue-hover);
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .status {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #34c759;
+      /* System Green */
+      font-weight: 500;
+      text-align: center;
+      display: none;
+    }
+
+    /* Small touch: Add a title since we removed the window title visibility in web views mostly */
+  </style>
+</head>
+
+<body>
+  <h2>Settings</h2>
+  <div class="form-group">
+    <label for="provider">LLM Provider</label>
+    <select id="provider">
+      <option value="free-google">Google Translate (Free, No Key)</option>
+      <option value="openai">OpenAI (GPT-4o-mini)</option>
+      <option value="gemini">Google Gemini (Pro Latest)</option>
+      <option value="deepseek">DeepSeek V3</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="apiKey">API Key</label>
+    <input type="password" id="apiKey" placeholder="sk-...">
+  </div>
+  <div class="form-group">
+    <label for="targetLang">Target Language</label>
+    <select id="targetLang">
+      <option value="English">English</option>
+      <option value="Spanish">Spanish</option>
+      <option value="French">French</option>
+      <option value="Italian">Italian</option>
+      <option value="Portuguese">Portuguese</option>
+      <option value="Dutch">Dutch</option>
+      <option value="Polish">Polish</option>
+      <option value="Russian">Russian</option>
+      <option value="Turkish">Turkish</option>
+      <option value="Arabic">Arabic</option>
+      <option value="Chinese (Simplified)">Chinese (Simplified)</option>
+      <option value="Chinese (Traditional)">Chinese (Traditional)</option>
+      <option value="Japanese">Japanese</option>
+      <option value="Korean">Korean</option>
+      <option value="Hindi">Hindi</option>
+      <option value="Indonesian">Indonesian</option>
+      <option value="Vietnamese">Vietnamese</option>
+      <option value="Thai">Thai</option>
+      <option value="Ukrainian">Ukrainian</option>
+      <option value="Greek">Greek</option>
+      <option value="Hebrew">Hebrew</option>
+      <option value="Swedish">Swedish</option>
+      <option value="Norwegian">Norwegian</option>
+      <option value="Danish">Danish</option>
+      <option value="Finnish">Finnish</option>
+      <option value="Hungarian">Hungarian</option>
+      <option value="Czech">Czech</option>
+      <option value="Romanian">Romanian</option>
+      <option value="Bulgarian">Bulgarian</option>
+      <option value="Croatian">Croatian</option>
+      <option value="Serbian">Serbian</option>
+      <option value="Slovak">Slovak</option>
+      <option value="Slovenian">Slovenian</option>
+      <option value="Estonian">Estonian</option>
+      <option value="Latvian">Latvian</option>
+      <option value="Lithuanian">Lithuanian</option>
+      <option value="Persian">Persian</option>
+    </select>
+  </div>
+  <div class="form-group">
+    <label for="fontSizeGerman">German Font Size (px)</label>
+    <input type="number" id="fontSizeGerman" placeholder="32" value="32" min="10" max="100">
+  </div>
+  <div class="form-group">
+    <label for="fontSizeTranslated">Translated Font Size (px)</label>
+    <input type="number" id="fontSizeTranslated" placeholder="24" value="24" min="10" max="100">
+  </div>
+  <button id="saveBtn">Save Settings</button>
+  <div id="status" class="status">Settings Saved!</div>
+  <script src="popup.js"></script>
+</body>
+
+</html>

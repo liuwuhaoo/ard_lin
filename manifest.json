@@ -1,0 +1,49 @@
+{
+    "manifest_version": 3,
+    "name": "ARDLin",
+    "version": "1.0",
+    "description": "Adds AI-translated dual subtitles to ARD Mediathek videos.",
+    "permissions": [
+        "webRequest",
+        "scripting",
+        "activeTab",
+        "storage"
+    ],
+    "host_permissions": [
+        "*://*.ardmediathek.de/*",
+        "https://api.openai.com/*",
+        "https://generativelanguage.googleapis.com/*",
+        "https://api.deepseek.com/*",
+        "https://translate.googleapis.com/*"
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "content_scripts": [
+        {
+            "matches": [
+                "*://*.ardmediathek.de/*"
+            ],
+            "js": [
+                "lib/parser.js",
+                "content.js"
+            ],
+            "css": [
+                "overlay.css"
+            ]
+        }
+    ],
+    "action": {
+        "default_popup": "popup/popup.html",
+        "default_icon": {
+            "16": "icons/icon16.png",
+            "48": "icons/icon48.png",
+            "128": "icons/icon128.png"
+        }
+    },
+    "icons": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    }
+}

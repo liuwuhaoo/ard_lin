@@ -2,6 +2,8 @@
 
 ![screenshot](screenshot.png)
 
+[Install Chrome Extension](https://chromewebstore.google.com/detail/ardlin/admjgnjpekelcfdgpjamnphhflaacdmf).
+
 **ARDLin** is a Chrome Extension that adds AI-powered dual subtitles to videos on the [ARD Mediathek](https://www.ardmediathek.de/). It displays the original German subtitles alongside a real-time translation in your preferred language.
 
 ![ARDLin Icon](icons/icon128.png)

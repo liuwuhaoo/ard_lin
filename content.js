@@ -16,9 +16,18 @@ let translatedUntilTime = 0;
 let isFetchingTranslation = false;
 let isContextInvalidated = false;
 let settings = null;
+let currentVideo = null;
+let hasRestoredPlaybackPosition = false;
+let lastSavedPlaybackTime = -1;
+let lastPlaybackSaveAt = 0;
 
 // Cache Configuration
 const CACHE_EXPIRY_MS = 7 * 24 * 60 * 60 * 1000; // 7 Days
+const PLAYBACK_POSITION_PREFIX = "playback:";
+const PLAYBACK_SAVE_INTERVAL_MS = 5000;
+const PLAYBACK_SAVE_MIN_DELTA_SECONDS = 3;
+const PLAYBACK_RESUME_MIN_SECONDS = 5;
+const PLAYBACK_END_THRESHOLD_SECONDS = 30;
 
 // Listen for messages from background script
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
@@ -96,11 +105,11 @@ async function fetchAndProcessSubtitles(url) {
         // Apply Font Size AFTER creating elements
         updateFontSize(settings.fontSizeGerman, settings.fontSizeTranslated);
 
-        // Initial Batch: Translate first 2 minutes if not fully covered by cache
+        // Initial Batch: Translate first 5 minutes if not fully covered by cache
         // If cache covered everything, translatedUntilTime would be updated? 
         // We'll trust our buffer logic to fill gaps. 
         // But let's trigger an initial check.
-        await translateMore(null, 120);
+        await translateMore(null, 300);
 
     } catch (err) {
         console.error("Error processing subtitles:", err);
@@ -168,6 +177,12 @@ function cleanupCache() {
                     keysToRemove.push(key);
                 }
             }
+
+            if (key.startsWith(PLAYBACK_POSITION_PREFIX) && val && val.timestamp) {
+                if (now - val.timestamp > CACHE_EXPIRY_MS) {
+                    keysToRemove.push(key);
+                }
+            }
         }
 
         if (keysToRemove.length > 0) {
@@ -176,6 +191,111 @@ function cleanupCache() {
             });
         }
     });
+}
+
+function getPlaybackPositionKey() {
+    return `${PLAYBACK_POSITION_PREFIX}${window.location.origin}${window.location.pathname}`;
+}
+
+function restorePlaybackPosition(video) {
+    if (hasRestoredPlaybackPosition) return;
+
+    const playbackKey = getPlaybackPositionKey();
+    chrome.storage.local.get(playbackKey, (result) => {
+        const entry = result[playbackKey];
+        hasRestoredPlaybackPosition = true;
+
+        if (!entry || typeof entry.time !== "number") {
+            return;
+        }
+
+        if (entry.time < PLAYBACK_RESUME_MIN_SECONDS) {
+            return;
+        }
+
+        const duration = Number.isFinite(video.duration) ? video.duration : entry.duration;
+        if (Number.isFinite(duration) && entry.time >= Math.max(PLAYBACK_RESUME_MIN_SECONDS, duration - PLAYBACK_END_THRESHOLD_SECONDS)) {
+            chrome.storage.local.remove(playbackKey);
+            return;
+        }
+
+        video.currentTime = entry.time;
+        translatedUntilTime = entry.time;
+        console.log(`Restored playback position to ${entry.time.toFixed(1)}s.`);
+    });
+}
+
+function savePlaybackPosition(video, force = false) {
+    if (!video) return;
+
+    const currentTime = video.currentTime;
+    if (!Number.isFinite(currentTime) || currentTime < PLAYBACK_RESUME_MIN_SECONDS) return;
+
+    const now = Date.now();
+    if (!force) {
+        const movedEnough = Math.abs(currentTime - lastSavedPlaybackTime) >= PLAYBACK_SAVE_MIN_DELTA_SECONDS;
+        const waitedEnough = now - lastPlaybackSaveAt >= PLAYBACK_SAVE_INTERVAL_MS;
+        if (!movedEnough || !waitedEnough) return;
+    }
+
+    lastSavedPlaybackTime = currentTime;
+    lastPlaybackSaveAt = now;
+
+    const playbackKey = getPlaybackPositionKey();
+    const duration = Number.isFinite(video.duration) ? video.duration : null;
+
+    if (duration && currentTime >= Math.max(PLAYBACK_RESUME_MIN_SECONDS, duration - PLAYBACK_END_THRESHOLD_SECONDS)) {
+        chrome.storage.local.remove(playbackKey, () => {
+            console.log("Cleared saved playback position near video end.");
+        });
+        return;
+    }
+
+    chrome.storage.local.set({
+        [playbackKey]: {
+            timestamp: now,
+            time: currentTime,
+            duration: duration
+        }
+    }, () => {
+        console.log(`Saved playback position at ${currentTime.toFixed(1)}s.`);
+    });
+}
+
+function setupPlaybackPersistence(video) {
+    if (currentVideo === video) return;
+
+    currentVideo = video;
+    hasRestoredPlaybackPosition = false;
+    lastSavedPlaybackTime = -1;
+    lastPlaybackSaveAt = 0;
+
+    video.addEventListener("loadedmetadata", () => {
+        restorePlaybackPosition(video);
+    });
+
+    video.addEventListener("timeupdate", () => {
+        savePlaybackPosition(video);
+    });
+
+    video.addEventListener("pause", () => {
+        savePlaybackPosition(video, true);
+    });
+
+    video.addEventListener("ended", () => {
+        const playbackKey = getPlaybackPositionKey();
+        chrome.storage.local.remove(playbackKey, () => {
+            console.log("Cleared saved playback position after video ended.");
+        });
+    });
+
+    window.addEventListener("pagehide", () => {
+        savePlaybackPosition(video, true);
+    });
+
+    if (video.readyState >= 1) {
+        restorePlaybackPosition(video);
+    }
 }
 
 // --- Streaming Translation Logic ---
@@ -218,7 +338,7 @@ async function translateMore(forcedStartTime, secondsToBuffer) {
         // if (!apiKey) return; // Allow missing key for fallback
 
         // Batch API Call
-        // Adjusted batch size to accommodate 2 minute window (approx 50-70 lines)
+        // Adjusted batch size to accommodate 5 minute window.
         const batch = chunksToTranslate.slice(0, 100);
         let translatedBatch = null;
         let attempts = 0;
@@ -349,6 +469,8 @@ function startSubtitleSync() {
         return;
     }
 
+    setupPlaybackPersistence(video);
+
     video.addEventListener("timeupdate", () => {
         const time = video.currentTime;
 
@@ -393,7 +515,7 @@ function startSubtitleSync() {
                 if (translatedUntilTime > currentCue.start) {
                     translatedUntilTime = currentCue.start;
                 }
-                translateMore(null, 120);
+                translateMore(null, 300);
             }
         }
 
@@ -401,7 +523,7 @@ function startSubtitleSync() {
         if ((time + 30 > translatedUntilTime) && !isFetchingTranslation) {
             const lastCueEnd = dualCues[dualCues.length - 1]?.end || 0;
             if (translatedUntilTime < lastCueEnd) {
-                translateMore(null, 120);
+                translateMore(null, 300);
             }
         }
     });
@@ -483,7 +605,7 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
 
                 // 4. Trigger Re-translation
                 // Small delay to ensure state settles? Not really needed JS is single threaded usu.
-                translateMore(null, 120);
+                translateMore(null, 300);
             }
         }
     }

@@ -475,7 +475,7 @@ function startSubtitleSync() {
         const time = video.currentTime;
 
         // 1. Render
-        const currentCue = dualCues.find(cue => time >= cue.start && time <= cue.end);
+        const currentCue = dualCues.find(cue => time >= cue.start && time < cue.end);
 
         if (currentCue) {
             subtitleLineGerman.innerText = currentCue.text;
